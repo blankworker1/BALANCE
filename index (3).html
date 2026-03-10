@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Sunmi Hardware Test</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+
+  <!-- QR Generator -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- jsQR for camera decoding -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+
+  <style>
+    :root {
+      --bg:       #0a0a0a;
+      --surface:  #131313;
+      --border:   #2a2a2a;
+      --accent:   #f0e040;
+      --accent2:  #40e0f0;
+      --danger:   #f04060;
+      --success:  #40f090;
+      --text:     #f0f0f0;
+      --muted:    #666;
+      --radius:   6px;
+      --mono:     'JetBrains Mono', monospace;
+      --display:  'Syne', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ── Header ─────────────────────────────── */
+    header {
+      padding: 20px 24px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .header-top h1 {
+      font-family: var(--display);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ── Tabs ────────────────────────────────── */
+    nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+    }
+
+    nav button {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 12px 4px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    nav button:hover { color: var(--text); }
+
+    nav button.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    nav button .tab-num {
+      display: block;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 3px;
+      font-family: var(--display);
+    }
+
+    /* ── Main ────────────────────────────────── */
+    main {
+      flex: 1;
+      padding: 24px;
+      max-width: 640px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: flex; flex-direction: column; gap: 20px; }
+
+    /* ── Cards ───────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    /* ── Inputs ──────────────────────────────── */
+    textarea, input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 12px;
+      resize: vertical;
+      transition: border-color 0.15s;
+      outline: none;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    textarea { min-height: 80px; }
+
+    /* ── Buttons ─────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 12px 20px;
+      border-radius: var(--radius);
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+      width: 100%;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 100%;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #000;
+      width: 100%;
+    }
+
+    /* ── Result box ──────────────────────────── */
+    .result {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      font-size: 12px;
+      line-height: 1.6;
+      min-height: 48px;
+      word-break: break-all;
+      color: var(--muted);
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .result.ok  { border-color: var(--success); color: var(--success); }
+    .result.err { border-color: var(--danger);  color: var(--danger);  }
+    .result.info { border-color: var(--accent2); color: var(--accent2); }
+
+    /* ── Status dot ──────────────────────────── */
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+    .dot.ok  { background: var(--success); box-shadow: 0 0 6px var(--success); }
+    .dot.err { background: var(--danger);  box-shadow: 0 0 6px var(--danger); }
+    .dot.busy { background: var(--accent); animation: pulse 1s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+
+    /* ── QR display ──────────────────────────── */
+    #qr-display-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #fff;
+      border-radius: var(--radius);
+      min-height: 200px;
+    }
+
+    #qr-display-box canvas,
+    #qr-display-box img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* ── Camera feed ─────────────────────────── */
+    .camera-wrap {
+      position: relative;
+      background: #000;
+      border-radius: var(--radius);
+      overflow: hidden;
+      aspect-ratio: 4/3;
+    }
+
+    #camera-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #camera-canvas { display: none; }
+
+    .scan-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .scan-frame {
+      width: 60%;
+      aspect-ratio: 1;
+      border: 2px solid var(--accent);
+      border-radius: 4px;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.45);
+      position: relative;
+    }
+
+    .scan-line {
+      position: absolute;
+      left: 0; right: 0;
+      height: 2px;
+      background: var(--accent);
+      top: 0;
+      animation: scan 2s ease-in-out infinite;
+    }
+
+    @keyframes scan {
+      0%   { top: 0%;   opacity: 1; }
+      100% { top: 100%; opacity: 0.4; }
+    }
+
+    /* ── Print preview ───────────────────────── */
+    #print-preview {
+      background: #fff;
+      color: #000;
+      border-radius: var(--radius);
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    #print-preview h2 {
+      font-family: var(--display);
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    #print-qr {
+      display: flex;
+      justify-content: center;
+      margin: 12px 0;
+    }
+
+    #print-qr canvas, #print-qr img {
+      max-width: 180px;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px dashed #ccc;
+      margin: 8px 0;
+    }
+
+    /* ── Scanner input (hidden but focused) ──── */
+    #scanner-hidden-input {
+      position: fixed;
+      opacity: 0;
+      pointer-events: none;
+      top: 0; left: 0;
+      width: 1px; height: 1px;
+    }
+
+    /* ── Checklist ───────────────────────────── */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .check-item:hover { border-color: var(--accent); }
+    .check-item input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; }
+
+    /* ── Print styles ────────────────────────── */
+    @media print {
+      body > *:not(#print-area) { display: none !important; }
+      #print-area {
+        display: block !important;
+        font-family: monospace;
+        font-size: 11px;
+        text-align: center;
+        width: 58mm;
+        padding: 4mm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Hidden print area -->
+<div id="print-area" style="display:none"></div>
+
+<header>
+  <div class="header-top">
+    <h1>SUNMI TEST</h1>
+    <span class="badge">Hardware Validation</span>
+  </div>
+  <nav>
+    <button class="active" onclick="switchTab('display')">
+      <span class="tab-num">01</span>Display QR
+    </button>
+    <button onclick="switchTab('scanner')">
+      <span class="tab-num">02</span>HW Scanner
+    </button>
+    <button onclick="switchTab('camera')">
+      <span class="tab-num">03</span>Camera
+    </button>
+    <button onclick="switchTab('print')">
+      <span class="tab-num">04</span>Print
+    </button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ── 01 DISPLAY QR ─────────────────────── -->
+  <div id="panel-display" class="panel active">
+    <div class="card">
+      <div class="card-label">Input String</div>
+      <textarea id="display-input" rows="3" placeholder="Paste any string — URL, LNURL, session token...">https://yourapp.com/session/a7f3k9b2d1</textarea>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Error Correction Level</div>
+      <div style="display:grid; grid-template-columns: repeat(4,1fr); gap:8px;">
+        <button class="btn btn-secondary ecc-btn active-ecc" data-ecc="L" onclick="setECC(this,'L')">L — Low</button>
+        <button class="btn btn-secondary ecc-btn" data-ecc="M" onclick="setECC(this,'M')">M — Med</button>
+        <button class="btn btn-secondary ecc-btn" data-ecc="Q" onclick="setECC(this,'Q')">Q — High</button>
+        <button class="btn btn-secondary ecc-btn" data-ecc="H" onclick="setECC(this,'H')">H — Max</button>
+      </div>
+      <p style="font-size:10px; color:var(--muted); margin-top:8px;">Higher correction = larger QR but more scannable if damaged. Use H for printed receipts.</p>
+    </div>
+
+    <button class="btn btn-primary" onclick="generateDisplayQR()">▶ Generate QR</button>
+
+    <div class="card">
+      <div class="card-label">QR Output — hold up to phone camera to test scan distance</div>
+      <div id="qr-display-box">
+        <span style="color:#999; font-size:12px;">QR will appear here</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Test Checklist</div>
+      <div class="checklist">
+        <label class="check-item"><input type="checkbox"> QR generates without error</label>
+        <label class="check-item"><input type="checkbox"> QR scans from 30cm away on phone</label>
+        <label class="check-item"><input type="checkbox"> QR scans from 60cm away on phone</label>
+        <label class="check-item"><input type="checkbox"> URL opens correct page when scanned</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 02 HW SCANNER ─────────────────────── -->
+  <div id="panel-scanner" class="panel">
+    <div class="card">
+      <div class="card-label">How this works</div>
+      <p style="font-size:12px; color:var(--muted); line-height:1.7;">
+        The Sunmi built-in scanner fires decoded data as keyboard input.
+        Tap <strong style="color:var(--text)">Start Listening</strong>, then aim the hardware scanner at any QR code.
+        The result appears below. No camera involved.
+      </p>
+    </div>
+
+    <div id="scanner-status-card" class="card">
+      <div class="status-row">
+        <div class="dot" id="scanner-dot"></div>
+        <span id="scanner-status-text">Not listening</span>
+      </div>
+    </div>
+
+    <input id="scanner-hidden-input" type="text" autocomplete="off" />
+
+    <button class="btn btn-primary" id="scanner-btn" onclick="toggleScanner()">▶ Start Listening</button>
+
+    <div class="card">
+      <div class="card-label">Last Scanned Value</div>
+      <div class="result" id="scanner-result">Waiting for scan...</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Scan History</div>
+      <div id="scanner-history" style="display:flex; flex-direction:column; gap:6px; max-height:200px; overflow-y:auto;">
+        <span style="font-size:11px; color:var(--muted)">No scans yet</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Test Checklist</div>
+      <div class="checklist">
+        <label class="check-item"><input type="checkbox"> Scanner fires keyboard input to browser</label>
+        <label class="check-item"><input type="checkbox"> Scans QR from phone screen at 10cm</label>
+        <label class="check-item"><input type="checkbox"> Scans QR from phone screen at 20cm</label>
+        <label class="check-item"><input type="checkbox"> Scans in low exhibition lighting</label>
+        <label class="check-item"><input type="checkbox"> Session URL decoded correctly</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 03 CAMERA ──────────────────────────── -->
+  <div id="panel-camera" class="panel">
+    <div class="card">
+      <div class="card-label">How this works</div>
+      <p style="font-size:12px; color:var(--muted); line-height:1.7;">
+        Uses the device camera + jsQR to decode QR codes in real time.
+        This is the mechanism the <strong style="color:var(--text)">visitor's phone webapp</strong> will use to scan the ATM voucher QR.
+        Test it here on the Sunmi to confirm camera + browser permissions work.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="status-row">
+        <div class="dot" id="camera-dot"></div>
+        <span id="camera-status-text">Camera off</span>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="camera-btn" onclick="toggleCamera()">▶ Start Camera</button>
+
+    <div class="camera-wrap" id="camera-wrap" style="display:none">
+      <video id="camera-video" autoplay playsinline muted></video>
+      <canvas id="camera-canvas"></canvas>
+      <div class="scan-overlay">
+        <div class="scan-frame">
+          <div class="scan-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Decoded Result</div>
+      <div class="result" id="camera-result">Point camera at a QR code...</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Performance</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div>
+          <div class="card-label">Frames/sec</div>
+          <div id="camera-fps" style="font-size:24px; font-family:var(--display); color:var(--accent2)">—</div>
+        </div>
+        <div>
+          <div class="card-label">Decode time</div>
+          <div id="camera-decode-time" style="font-size:24px; font-family:var(--display); color:var(--accent2)">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Test Checklist</div>
+      <div class="checklist">
+        <label class="check-item"><input type="checkbox"> Browser requests camera permission</label>
+        <label class="check-item"><input type="checkbox"> Camera stream appears in browser</label>
+        <label class="check-item"><input type="checkbox"> Decodes QR from printed paper</label>
+        <label class="check-item"><input type="checkbox"> Decodes QR from another phone screen</label>
+        <label class="check-item"><input type="checkbox"> Acceptable decode speed (&lt;500ms)</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 04 PRINT ───────────────────────────── -->
+  <div id="panel-print" class="panel">
+    <div class="card">
+      <div class="card-label">Test String (simulate a LNURL-Withdraw)</div>
+      <textarea id="print-input" rows="3">LNURL1DP68GURN8GHKSON09UHHXARPD35KKETJD35X7CTSDYHXYUNNVVSXYCMJD96XCMJD96XCMJD96XCMJD96XCMJD96XCMJD96XCMJD96XCMJD96X</textarea>
+      <p style="font-size:10px; color:var(--muted); margin-top:8px;">
+        This simulates a real LNURL string (~120 chars). The critical test is whether the printed QR is scannable.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Receipt Header</div>
+      <input type="text" id="print-header" value="ART EXHIBITION 2025" />
+    </div>
+
+    <div class="card">
+      <div class="card-label">Sat Amount (for receipt display)</div>
+      <input type="text" id="print-amount" value="850" />
+    </div>
+
+    <div class="card">
+      <div class="card-label">QR Error Correction for Print</div>
+      <div style="display:grid; grid-template-columns: repeat(4,1fr); gap:8px;">
+        <button class="btn btn-secondary print-ecc-btn" data-ecc="L" onclick="setPrintECC(this,'L')">L</button>
+        <button class="btn btn-secondary print-ecc-btn" data-ecc="M" onclick="setPrintECC(this,'M')">M</button>
+        <button class="btn btn-secondary print-ecc-btn" data-ecc="Q" onclick="setPrintECC(this,'Q')">Q</button>
+        <button class="btn btn-secondary print-ecc-btn active-ecc" data-ecc="H" onclick="setPrintECC(this,'H')">H ✓</button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="generatePrintPreview()">▶ Generate Preview</button>
+
+    <div class="card" id="print-preview-card" style="display:none">
+      <div class="card-label">Receipt Preview (58mm simulation)</div>
+      <div id="print-preview">
+        <h2 id="pp-header"></h2>
+        <p id="pp-date" style="font-size:10px; color:#999;"></p>
+        <hr class="divider">
+        <p style="font-size:10px;">LIGHTNING VOUCHER</p>
+        <div id="print-qr"></div>
+        <p id="pp-amount" style="font-size:13px; font-weight:700;"></p>
+        <hr class="divider">
+        <p style="font-size:9px; line-height:1.5;">
+          1. Download a Lightning wallet<br>
+          (Phoenix, Wallet of Satoshi, Blink)<br>
+          2. Scan this QR code<br>
+          3. Your sats arrive automatically
+        </p>
+        <hr class="divider">
+        <p id="pp-expiry" style="font-size:9px; color:#999;"></p>
+      </div>
+    </div>
+
+    <button class="btn btn-success" id="print-btn" onclick="triggerPrint()" style="display:none">⎙ Print Receipt</button>
+
+    <div class="card">
+      <div class="card-label">Print Result</div>
+      <div class="result" id="print-result">No print attempted yet</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">After Printing — Scan Test Checklist</div>
+      <div class="checklist">
+        <label class="check-item"><input type="checkbox"> Receipt prints without error</label>
+        <label class="check-item"><input type="checkbox"> QR is visible and not blurry</label>
+        <label class="check-item"><input type="checkbox"> QR scans with phone camera app</label>
+        <label class="check-item"><input type="checkbox"> QR scans with Lightning wallet app</label>
+        <label class="check-item"><input type="checkbox"> Full LNURL string decoded correctly</label>
+        <label class="check-item"><input type="checkbox"> Receipt text is legible</label>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ── State ──────────────────────────────────────────────
+let currentECC = 'L';
+let currentPrintECC = 'H';
+let scannerActive = false;
+let cameraActive = false;
+let cameraStream = null;
+let scannerHistory = [];
+let lastFrameTime = performance.now();
+let frameCount = 0;
+let animFrame = null;
+let lastResult = null;
+let resultFlashTimeout = null;
+
+// ── Tab switching ──────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+
+  // Stop camera if switching away
+  if (name !== 'camera' && cameraActive) stopCamera();
+  // Refocus scanner input if on scanner tab
+  if (name === 'scanner' && scannerActive) {
+    document.getElementById('scanner-hidden-input').focus();
+  }
+}
+
+// ── ECC helpers ────────────────────────────────────────
+function setECC(btn, val) {
+  currentECC = val;
+  document.querySelectorAll('.ecc-btn').forEach(b => b.classList.remove('active-ecc'));
+  btn.classList.add('active-ecc');
+  // Restyle active
+  document.querySelectorAll('.ecc-btn').forEach(b => {
+    b.style.borderColor = b.classList.contains('active-ecc') ? 'var(--accent)' : '';
+    b.style.color = b.classList.contains('active-ecc') ? 'var(--accent)' : '';
+  });
+}
+
+function setPrintECC(btn, val) {
+  currentPrintECC = val;
+  document.querySelectorAll('.print-ecc-btn').forEach(b => {
+    b.classList.remove('active-ecc');
+    b.textContent = b.dataset.ecc;
+    b.style.borderColor = '';
+    b.style.color = '';
+  });
+  btn.classList.add('active-ecc');
+  btn.textContent = val + ' ✓';
+  btn.style.borderColor = 'var(--accent)';
+  btn.style.color = 'var(--accent)';
+}
+
+// ── 01 DISPLAY QR ─────────────────────────────────────
+function generateDisplayQR() {
+  const val = document.getElementById('display-input').value.trim();
+  const box = document.getElementById('qr-display-box');
+
+  if (!val) {
+    box.innerHTML = '<span style="color:var(--danger);font-size:12px;">Enter a string first</span>';
+    return;
+  }
+
+  box.innerHTML = '';
+
+  const eccMap = { L: QRCode.CorrectLevel.L, M: QRCode.CorrectLevel.M, Q: QRCode.CorrectLevel.Q, H: QRCode.CorrectLevel.H };
+
+  try {
+    new QRCode(box, {
+      text: val,
+      width: 280,
+      height: 280,
+      colorDark: '#000000',
+      colorLight: '#ffffff',
+      correctLevel: eccMap[currentECC]
+    });
+  } catch(e) {
+    box.innerHTML = '<span style="color:var(--danger);font-size:12px;">Error: string may be too long for this ECC level. Try a lower level.</span>';
+  }
+}
+
+// ── 02 HW SCANNER ─────────────────────────────────────
+function toggleScanner() {
+  if (scannerActive) {
+    stopScanner();
+  } else {
+    startScanner();
+  }
+}
+
+function startScanner() {
+  scannerActive = true;
+  const input = document.getElementById('scanner-hidden-input');
+  const dot = document.getElementById('scanner-dot');
+  const status = document.getElementById('scanner-status-text');
+  const btn = document.getElementById('scanner-btn');
+
+  dot.className = 'dot busy';
+  status.textContent = 'Listening for scanner input...';
+  btn.textContent = '■ Stop Listening';
+  btn.classList.replace('btn-primary', 'btn-danger');
+
+  input.value = '';
+  input.focus();
+
+  input.addEventListener('input', onScannerInput);
+  input.addEventListener('keydown', onScannerKeydown);
+}
+
+function stopScanner() {
+  scannerActive = false;
+  const input = document.getElementById('scanner-hidden-input');
+  const dot = document.getElementById('scanner-dot');
+  const status = document.getElementById('scanner-status-text');
+  const btn = document.getElementById('scanner-btn');
+
+  dot.className = 'dot';
+  status.textContent = 'Not listening';
+  btn.textContent = '▶ Start Listening';
+  btn.classList.replace('btn-danger', 'btn-primary');
+
+  input.removeEventListener('input', onScannerInput);
+  input.removeEventListener('keydown', onScannerKeydown);
+}
+
+let scanBuffer = '';
+let scanTimer = null;
+
+function onScannerKeydown(e) {
+  if (e.key === 'Enter') {
+    if (scanBuffer) {
+      recordScan(scanBuffer);
+      scanBuffer = '';
+    }
+  } else if (e.key.length === 1) {
+    scanBuffer += e.key;
+    clearTimeout(scanTimer);
+    scanTimer = setTimeout(() => {
+      if (scanBuffer) { recordScan(scanBuffer); scanBuffer = ''; }
+    }, 200);
+  }
+}
+
+function onScannerInput(e) {
+  const val = e.target.value.trim();
+  if (val) {
+    recordScan(val);
+    e.target.value = '';
+    e.target.focus();
+  }
+}
+
+function recordScan(val) {
+  const result = document.getElementById('scanner-result');
+  result.textContent = val;
+  result.className = 'result ok';
+
+  const dot = document.getElementById('scanner-dot');
+  dot.className = 'dot ok';
+  setTimeout(() => { if (scannerActive) dot.className = 'dot busy'; }, 1000);
+
+  // History
+  scannerHistory.unshift({ val, time: new Date().toLocaleTimeString() });
+  if (scannerHistory.length > 10) scannerHistory.pop();
+  renderScanHistory();
+}
+
+function renderScanHistory() {
+  const el = document.getElementById('scanner-history');
+  if (!scannerHistory.length) {
+    el.innerHTML = '<span style="font-size:11px; color:var(--muted)">No scans yet</span>';
+    return;
+  }
+  el.innerHTML = scannerHistory.map(s =>
+    `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;background:var(--bg);border:1px solid var(--border);border-radius:4px;font-size:11px;">
+      <span style="word-break:break-all;color:var(--accent2)">${s.val}</span>
+      <span style="color:var(--muted);white-space:nowrap">${s.time}</span>
+    </div>`
+  ).join('');
+}
+
+// ── 03 CAMERA ─────────────────────────────────────────
+function toggleCamera() {
+  if (cameraActive) stopCamera();
+  else startCamera();
+}
+
+async function startCamera() {
+  const btn = document.getElementById('camera-btn');
+  const dot = document.getElementById('camera-dot');
+  const status = document.getElementById('camera-status-text');
+  const wrap = document.getElementById('camera-wrap');
+
+  dot.className = 'dot busy';
+  status.textContent = 'Requesting camera...';
+  btn.disabled = true;
+
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+    });
+
+    const video = document.getElementById('camera-video');
+    video.srcObject = cameraStream;
+    await video.play();
+
+    wrap.style.display = 'block';
+    cameraActive = true;
+    dot.className = 'dot ok';
+    status.textContent = 'Camera active — scanning...';
+    btn.textContent = '■ Stop Camera';
+    btn.classList.replace('btn-primary', 'btn-danger');
+    btn.disabled = false;
+
+    requestAnimationFrame(scanFrame);
+  } catch(err) {
+    dot.className = 'dot err';
+    status.textContent = 'Camera error: ' + err.message;
+    btn.disabled = false;
+    document.getElementById('camera-result').textContent = 'Error: ' + err.message;
+    document.getElementById('camera-result').className = 'result err';
+  }
+}
+
+function stopCamera() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(t => t.stop());
+    cameraStream = null;
+  }
+  if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+
+  cameraActive = false;
+  document.getElementById('camera-wrap').style.display = 'none';
+  document.getElementById('camera-dot').className = 'dot';
+  document.getElementById('camera-status-text').textContent = 'Camera off';
+  document.getElementById('camera-btn').textContent = '▶ Start Camera';
+  document.getElementById('camera-btn').classList.replace('btn-danger', 'btn-primary');
+}
+
+function scanFrame(timestamp) {
+  if (!cameraActive) return;
+
+  const video = document.getElementById('camera-video');
+  const canvas = document.getElementById('camera-canvas');
+
+  if (video.readyState === video.HAVE_ENOUGH_DATA) {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+    const t0 = performance.now();
+    const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'dontInvert' });
+    const decodeTime = Math.round(performance.now() - t0);
+
+    document.getElementById('camera-decode-time').textContent = decodeTime + 'ms';
+
+    if (code && code.data !== lastResult) {
+      lastResult = code.data;
+      const result = document.getElementById('camera-result');
+      result.textContent = code.data;
+      result.className = 'result ok';
+      clearTimeout(resultFlashTimeout);
+      resultFlashTimeout = setTimeout(() => { lastResult = null; }, 3000);
+    }
+
+    // FPS
+    frameCount++;
+    if (timestamp - lastFrameTime >= 1000) {
+      document.getElementById('camera-fps').textContent = frameCount;
+      frameCount = 0;
+      lastFrameTime = timestamp;
+    }
+  }
+
+  animFrame = requestAnimationFrame(scanFrame);
+}
+
+// ── 04 PRINT ──────────────────────────────────────────
+function generatePrintPreview() {
+  const lnurl = document.getElementById('print-input').value.trim();
+  const header = document.getElementById('print-header').value.trim() || 'ART EXHIBITION';
+  const amount = document.getElementById('print-amount').value.trim() || '0';
+
+  if (!lnurl) {
+    document.getElementById('print-result').textContent = 'Enter a string first';
+    document.getElementById('print-result').className = 'result err';
+    return;
+  }
+
+  document.getElementById('pp-header').textContent = header;
+  document.getElementById('pp-date').textContent = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+  document.getElementById('pp-amount').textContent = amount + ' sats';
+
+  const expiryDate = new Date();
+  expiryDate.setDate(expiryDate.getDate() + 90);
+  document.getElementById('pp-expiry').textContent = 'Expires: ' + expiryDate.toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+
+  const qrBox = document.getElementById('print-qr');
+  qrBox.innerHTML = '';
+
+  const eccMap = { L: QRCode.CorrectLevel.L, M: QRCode.CorrectLevel.M, Q: QRCode.CorrectLevel.Q, H: QRCode.CorrectLevel.H };
+
+  try {
+    new QRCode(qrBox, {
+      text: lnurl,
+      width: 180,
+      height: 180,
+      colorDark: '#000000',
+      colorLight: '#ffffff',
+      correctLevel: eccMap[currentPrintECC]
+    });
+
+    document.getElementById('print-preview-card').style.display = 'block';
+    document.getElementById('print-btn').style.display = 'flex';
+    document.getElementById('print-result').textContent = 'Preview generated — check QR size and density, then print.';
+    document.getElementById('print-result').className = 'result info';
+  } catch(e) {
+    document.getElementById('print-result').textContent = 'QR generation failed: string too long for this ECC level. Try L or M.';
+    document.getElementById('print-result').className = 'result err';
+  }
+}
+
+function triggerPrint() {
+  const lnurl = document.getElementById('print-input').value.trim();
+  const header = document.getElementById('print-header').value.trim() || 'ART EXHIBITION';
+  const amount = document.getElementById('print-amount').value.trim() || '0';
+
+  const expiryDate = new Date();
+  expiryDate.setDate(expiryDate.getDate() + 90);
+
+  // Build print area
+  const printArea = document.getElementById('print-area');
+  printArea.innerHTML = '';
+
+  // We need to render QR into print area
+  const qrDiv = document.createElement('div');
+  qrDiv.id = 'pa-qr';
+  qrDiv.style.display = 'flex';
+  qrDiv.style.justifyContent = 'center';
+  qrDiv.style.margin = '8px 0';
+
+  const eccMap = { L: QRCode.CorrectLevel.L, M: QRCode.CorrectLevel.M, Q: QRCode.CorrectLevel.Q, H: QRCode.CorrectLevel.H };
+
+  try {
+    printArea.innerHTML = `
+      <div style="font-family:monospace;font-size:10px;text-align:center;width:58mm;padding:4mm;">
+        <div style="font-family:sans-serif;font-size:13px;font-weight:900;letter-spacing:-0.02em;">${header}</div>
+        <div style="font-size:9px;color:#666;margin-bottom:6px;">${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</div>
+        <div style="border-top:1px dashed #000;margin:6px 0;"></div>
+        <div style="font-size:9px;margin-bottom:4px;">LIGHTNING VOUCHER</div>
+        <div id="pa-qr-target" style="display:flex;justify-content:center;margin:8px 0;"></div>
+        <div style="font-size:14px;font-weight:700;margin:4px 0;">${amount} sats</div>
+        <div style="border-top:1px dashed #000;margin:6px 0;"></div>
+        <div style="font-size:8px;line-height:1.6;text-align:left;">
+          1. Download a Lightning wallet<br>
+          &nbsp;&nbsp;&nbsp;(Phoenix / Blink / WoS)<br>
+          2. Scan this QR code<br>
+          3. Sats arrive automatically
+        </div>
+        <div style="border-top:1px dashed #000;margin:6px 0;"></div>
+        <div style="font-size:8px;color:#666;">Expires: ${expiryDate.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</div>
+      </div>
+    `;
+
+    const target = document.getElementById('pa-qr-target');
+    new QRCode(target, {
+      text: lnurl,
+      width: 160,
+      height: 160,
+      colorDark: '#000000',
+      colorLight: '#ffffff',
+      correctLevel: eccMap[currentPrintECC]
+    });
+
+    // Small delay to allow QR canvas to render, then print
+    setTimeout(() => {
+      window.print();
+      document.getElementById('print-result').textContent = 'Print dialog opened. If using SunmiPrinterPlugin, receipt should have printed.';
+      document.getElementById('print-result').className = 'result info';
+    }, 300);
+
+  } catch(e) {
+    document.getElementById('print-result').textContent = 'Print failed: ' + e.message;
+    document.getElementById('print-result').className = 'result err';
+  }
+}
+
+// ── Init ──────────────────────────────────────────────
+// Refocus scanner input if it loses focus while active
+document.getElementById('scanner-hidden-input').addEventListener('blur', () => {
+  if (scannerActive) {
+    setTimeout(() => document.getElementById('scanner-hidden-input').focus(), 100);
+  }
+});
+
+// Init ECC button styles
+document.querySelectorAll('.ecc-btn').forEach(b => {
+  if (b.classList.contains('active-ecc')) {
+    b.style.borderColor = 'var(--accent)';
+    b.style.color = 'var(--accent)';
+  }
+});
+</script>
+</body>
+</html>
